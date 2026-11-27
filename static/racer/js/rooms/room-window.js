@@ -55,6 +55,18 @@
     return `${m}:${s}`;
   }
 
+  function modeLabel(t, mode) {
+    const keys = {
+      multiplayer: "modeMultiplayer",
+      quick_match: "modeQuickMatch",
+      solo: "modeSolo",
+      time_trial: "modeTimeTrial",
+      daily: "modeDaily",
+      custom: "modeCustom"
+    };
+    return keys[mode] ? t(keys[mode]) : mode;
+  }
+
   function renderPublicRoomsList(container, rooms, onJoin, onSpectate) {
     const t = root.I18n.t;
     container.replaceChildren();
@@ -241,8 +253,8 @@
       [t("statElo"), String(p.elo_rating)],
       [t("statBestWpm"), `${Math.round(p.best_wpm)} (EN: ${Math.round(p.best_wpm_en)} / FA: ${Math.round(p.best_wpm_fa)})`],
       [t("statAvgAcc"), `${Number(p.avg_accuracy || 0).toFixed(1)}%`],
-      [t("statRaces"), `${p.total_races} (${p.total_wins}W / ${p.total_losses}L)`],
-      [t("statStreak"), `${p.current_streak} (Max ${p.best_streak})`]
+      [t("statRaces"), `${p.total_races} (${p.total_wins} ${t("winShort")} / ${p.total_losses} ${t("lossShort")})`],
+      [t("statStreak"), `${p.current_streak} (${t("maxLabel")} ${p.best_streak})`]
     ];
     for (const [label, val] of items) {
       const box = document.createElement("div");
@@ -298,7 +310,7 @@
         tdName.textContent = row.opponent_name;
         const tdRec = document.createElement("td");
         tdRec.className = "num-cell";
-        tdRec.textContent = `${row.wins}W - ${row.losses}L (${row.matches})`;
+        tdRec.textContent = `${row.wins} ${t("winShort")} - ${row.losses} ${t("lossShort")} (${row.matches})`;
         tr.append(tdName, tdRec);
         tb.appendChild(tr);
       }
@@ -337,7 +349,7 @@
         const tr = document.createElement("tr");
         const vals = [
           `#${h.rank}/${h.player_count}`,
-          `${h.language === "fa" ? "فا" : "EN"} · ${h.mode}`,
+          `${h.language === "fa" ? "فا" : "EN"} · ${modeLabel(t, h.mode)}`,
           `${Math.round(h.wpm)} WPM`,
           `${Number(h.accuracy || 0).toFixed(1)}%`,
           formatDurationMs(h.elapsed_ms)

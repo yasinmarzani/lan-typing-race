@@ -84,6 +84,40 @@
     saveLocalPrefs();
   }
 
+  // Last data shown in dynamic windows, so they can be re-rendered when the UI language changes.
+  let lastProfileData = null;
+  let lastLeaderboardEntries = null;
+  let lastRoomsList = null;
+  let lastHelpSection = null;
+
+  function renderRoomsList(rooms) {
+    window.RoomWindowUI.renderPublicRoomsList(
+      $("rooms-list"),
+      rooms,
+      (code) => joinByCode(code, false),
+      (code) => joinByCode(code, true)
+    );
+  }
+
+  // Re-render every dynamic window that is currently open so its text follows the new language.
+  function refreshOpenModals() {
+    if (profileModal && !profileModal.hidden && lastProfileData) {
+      window.RoomWindowUI.renderProfileContent($("profile-body"), lastProfileData);
+    }
+    if (leaderboardModal && !leaderboardModal.hidden && lastLeaderboardEntries) {
+      window.RoomWindowUI.renderLeaderboardTable($("leaderboard-body"), lastLeaderboardEntries, net.playerId);
+    }
+    if (roomsModal && !roomsModal.hidden && lastRoomsList) {
+      renderRoomsList(lastRoomsList);
+    }
+    if (resultsModal && !resultsModal.hidden && latestResults) {
+      showResultsModal(latestResults);
+    }
+    if (helpModal && !helpModal.hidden && lastHelpSection) {
+      openHelpModal(lastHelpSection);
+    }
+  }
+
   function applyUiLanguage(lang) {
     prefs.uiLang = lang === "fa" ? "fa" : "en";
     window.I18n.setLang(prefs.uiLang);
@@ -105,6 +139,7 @@
       $("player-count").textContent = `0 / 8 ${t("statusPlayers")}`;
     }
     renderProfileSummary(net.playerProfile);
+    refreshOpenModals();
     saveLocalPrefs();
   }
 
@@ -950,6 +985,7 @@
     const mode = $("lb-mode").value;
     const res = await roomMgr.fetchLeaderboard({ scope, lang, mode });
     if (res.ok) {
+      lastLeaderboardEntries = res.entries;
       window.RoomWindowUI.renderLeaderboardTable($("leaderboard-body"), res.entries, net.playerId);
     }
   }
@@ -962,6 +998,7 @@
     openModal(profileModal);
     const res = await roomMgr.fetchProfile();
     if (res.ok) {
+      lastProfileData = res;
       window.RoomWindowUI.renderProfileContent($("profile-body"), res);
     }
   }
@@ -992,6 +1029,8 @@
   }
 
   async function openHelpModal(section) {
+    lastHelpSection = section;
+    const isFa = prefs.uiLang === "fa";
     openModal(helpModal);
     const body = $("help-modal-body");
     body.replaceChildren();
@@ -1015,7 +1054,11 @@
     }
 
     if (section === "persian") {
-      const items = [
+      const items = isFa ? [
+        ["نمایش راست‌به‌چپ و اتصال حروف فارسی", "متن فارسی به‌صورت طبیعی از راست به چپ و با اتصال درست حروف نمایش داده می‌شود و مکان‌نما هم درست حرکت می‌کند."],
+        ["نیم‌فاصله (ZWNJ)", "هر وقت مکان‌نما روی یک نیم‌فاصله است، مثل «می‌شود» یا «کتاب‌ها»، کلیدهای Shift+Space (یا کلید نیم‌فاصله‌ی سیستم‌عامل) را بزن."],
+        ["یکسان‌سازی حروف و ارقام", "«ي» و «ك» عربی به‌صورت خودکار با «ی» و «ک» فارسی یکی حساب می‌شوند. با فعال بودن یکسان‌سازی ارقام، هم رقم‌های فارسی (۰-۹) و هم لاتین (0-9) پذیرفته می‌شوند."]
+      ] : [
         ["Persian RTL & Cursive Shaping", "Persian text renders naturally from right to left with intact contextual cursive letters and accurate RTL cursor tracking."],
         ["Half-Space (نیم‌فاصله / ZWNJ)", "Press Shift+Space (or your OS Persian half-space key) whenever the cursor highlights a half-space such as in «می‌شود» or «کتاب‌ها»."],
         ["Character & Numeral Normalization", "Arabic Yeh (ي) and Kaf (ك) match Persian (ی / ک) automatically. Both Persian digits (۰-۹) and ASCII digits (0-9) are accepted when numeral normalization is enabled."]
@@ -1033,7 +1076,11 @@
       return;
     }
 
-    const aboutItems = [
+    const aboutItems = isFa ? [
+      ["نحوه‌ی بازی", "یک حالت انتخاب کن (اتاق چندنفره، مسابقه عمومی، تمرین انفرادی، زمان‌دار، چالش روزانه، متن دلخواه یا ۱ به ۱). دکمه‌ی آماده را بزن و تا پایان شمارش معکوس ۳ ثانیه‌ای هماهنگ صبر کن. هر حرف را درست تایپ کن؛ با Backspace و Ctrl+Backspace می‌توانی اشتباه‌ها را اصلاح کنی."],
+      ["امتیازدهی عادلانه سمت سرور", "هر ضربه‌ی کلید توسط سرور با متن اصلی اعتبارسنجی می‌شود. WPM بر پایه‌ی ۵ کاراکتر برای هر کلمه‌ی استاندارد حساب می‌شود و CPM سرعت کاراکتر مستقل از زبان را برای فارسی و انگلیسی نشان می‌دهد."],
+      ["میانبرهای صفحه‌کلید", "Backspace: حذف آخرین کاراکتر · Ctrl+Backspace: حذف کلمه‌ی قبلی · Shift+Space (فارسی): درج نیم‌فاصله (ZWNJ) · Esc: بستن پنجره‌ها."]
+    ] : [
       ["How to Play", "Choose a mode (Multiplayer Room, Public Matchmaking, Solo Practice, Time Trial, Daily Challenge, Custom Passage, or 1v1 Head-to-Head). Press Ready and wait for the synchronized 3-second countdown. Type every character accurately — Backspace and Ctrl+Backspace fix mistakes."],
       ["Fair Server-Authoritative Scoring", "Every keystroke is validated by the server against the official passage. WPM uses 5 characters per standard word, and CPM provides a language-neutral character rate across Persian and English."],
       ["Keyboard Shortcuts", "Backspace: delete last character · Ctrl+Backspace: delete previous word · Shift+Space (Persian): insert half-space (ZWNJ) · Esc: close dialogs."]
@@ -1054,12 +1101,8 @@
   $("open-rooms-btn").addEventListener("click", () => {
     net.emit("rooms:browse", (res) => {
       if (res?.ok) {
-        window.RoomWindowUI.renderPublicRoomsList(
-          $("rooms-list"),
-          res.rooms,
-          (code) => joinByCode(code, false),
-          (code) => joinByCode(code, true)
-        );
+        lastRoomsList = res.rooms;
+        renderRoomsList(res.rooms);
       }
     });
     openModal(roomsModal);
