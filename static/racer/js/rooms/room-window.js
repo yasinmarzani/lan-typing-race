@@ -82,7 +82,7 @@
 
       const meta = document.createElement("div");
       meta.className = "room-entry-meta";
-      const langLabel = room.language === "fa" ? "فارسی" : "EN";
+      const langLabel = room.language === "fa" ? "فا" : "EN";
       const phaseLabel = room.phase === "waiting" ? "Open" : room.phase;
       meta.textContent = `${room.players}/${room.maxPlayers} ${t("statusPlayers")} · ${langLabel} · ${t("topic_" + (room.topic || "any"))} · ${phaseLabel} · ${room.host}`;
 
@@ -337,7 +337,7 @@
         const tr = document.createElement("tr");
         const vals = [
           `#${h.rank}/${h.player_count}`,
-          `${h.language === "fa" ? "فارسی" : "EN"} · ${h.mode}`,
+          `${h.language === "fa" ? "فا" : "EN"} · ${h.mode}`,
           `${Math.round(h.wpm)} WPM`,
           `${Number(h.accuracy || 0).toFixed(1)}%`,
           formatDurationMs(h.elapsed_ms)

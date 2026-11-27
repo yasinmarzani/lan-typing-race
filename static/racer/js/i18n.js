@@ -60,7 +60,7 @@
       visPrivate: "Private (Invite Only)",
       raceLanguage: "Race Text Language",
       langEn: "English (LTR)",
-      langFa: "فارسی / Persian (RTL)",
+      langFa: "فارسی/Persian (RTL)",
       topicLabel: "Topic",
       difficultyLabel: "Difficulty",
       lengthLabel: "Passage Length",

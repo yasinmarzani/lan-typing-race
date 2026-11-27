@@ -88,7 +88,7 @@
     prefs.uiLang = lang === "fa" ? "fa" : "en";
     window.I18n.setLang(prefs.uiLang);
     const btn = $("quick-lang-btn");
-    if (btn) btn.textContent = prefs.uiLang === "fa" ? "EN" : "فارسی";
+    if (btn) btn.textContent = prefs.uiLang === "fa" ? "EN" : "فا";
     const connEl = $("connection-status");
     if (connEl) {
       connEl.textContent = net.socket.connected ? t("statusConnected") : t("statusDisconnected");
