@@ -1,6 +1,6 @@
 # LAN Typing Race
 
-A bilingual (**Persian / فارسی** and **English**) multiplayer typing competition platform with a classic Windows 98 retro desktop interface, server-authoritative Socket.IO racing, local SQLite persistence, and effortless LAN or public internet play.
+A bilingual (**Persian/فارسی** and **English**) multiplayer typing competition platform with a classic Windows 98 retro desktop interface, server-authoritative Socket.IO racing, local SQLite persistence, and effortless LAN or public internet play.
 
 ## Features
 
