@@ -1,0 +1,164 @@
+/* Lobby Center, Mode Tabs, Configuration Form & Join Panel */
+.lobby-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--w-shadow);
+}
+
+.player-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-identity label {
+  font-weight: 600;
+}
+
+.player-identity .win98-input {
+  width: 170px;
+}
+
+.player-summary {
+  font-size: 12px;
+  color: var(--w-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 10px;
+  align-items: start;
+}
+
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.mode-tab {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  color: var(--w-text);
+  background: var(--w-face);
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    inset -1px -1px var(--w-dark),
+    inset 1px 1px var(--w-light),
+    inset -2px -2px var(--w-shadow),
+    inset 2px 2px var(--w-highlight);
+}
+
+.mode-tab.active {
+  background: var(--w-title-start);
+  color: var(--w-title-text);
+  font-weight: 700;
+  box-shadow:
+    inset -1px -1px var(--w-light),
+    inset 1px 1px var(--w-dark);
+}
+
+.config-form {
+  display: grid;
+  gap: 10px;
+}
+
+.form-row {
+  display: grid;
+  gap: 4px;
+}
+
+.form-row label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form-row-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+.win98-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.launch-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.primary-cta {
+  min-width: 170px;
+  padding: 7px 18px;
+}
+
+.join-box {
+  display: grid;
+  gap: 8px;
+}
+
+.join-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+#room-message {
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--w-wrong-fg);
+}
+
+#room-message.msg-ok {
+  color: var(--w-correct-fg);
+}
+
+@media (max-width: 820px) {
+  .lobby-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .form-row-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .player-identity .win98-input {
+    width: 100%;
+  }
+}

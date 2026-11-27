@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAN Typing Race</title>
+  <meta name="description" content="Bilingual Persian and English multiplayer typing competition platform with a classic Windows 98 retro interface, server-authoritative racing, SQLite persistence, and LAN/internet play.">
+  <meta property="og:title" content="LAN Typing Race">
+  <meta property="og:description" content="Bilingual Persian and English multiplayer typing competition platform with a classic Windows 98 retro interface.">
+
+  <!-- Vazirmatn (OFL 1.1) for crisp Persian typography + JetBrains Mono for tabular metrics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../static/racer/css/win98.css">
+  <link rel="stylesheet" href="../static/racer/css/race.css">
+  <link rel="stylesheet" href="../static/racer/css/multiplayer.css">
+  <link rel="stylesheet" href="../static/racer/css/rooms.css">
+</head>
+
+<body data-state="lobby" data-ui-lang="en">
+  <!-- Crisp pixel icon sprites -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="icon-car-racer">
+         <!-- Simple 12x6 car: cabin + body in the player's color (currentColor), two wheels -->
+         <rect x="3" y="0" width="6" height="2" fill="currentColor" />
+         <rect x="0" y="2" width="12" height="2" fill="currentColor" />
+         <rect x="2" y="4" width="2" height="2" fill="#111111" />
+         <rect x="8" y="4" width="2" height="2" fill="#111111" />
+       </g>
+
+      <g id="icon-race-logo">
+        <rect x="11" y="1" width="1" height="9" fill="#808080" />
+        <rect x="12" y="1" width="3" height="4" fill="#fff" />
+        <rect x="12" y="1" width="1" height="1" fill="#000" />
+        <rect x="14" y="1" width="1" height="1" fill="#000" />
+        <rect x="13" y="2" width="1" height="1" fill="#000" />
+        <rect x="12" y="3" width="1" height="1" fill="#000" />
+        <rect x="14" y="3" width="1" height="1" fill="#000" />
+        <rect x="1" y="8" width="13" height="6" fill="#808080" />
+        <rect x="1" y="8" width="13" height="1" fill="#fff" />
+        <rect x="2" y="10" width="2" height="1" fill="#000" />
+        <rect x="5" y="10" width="2" height="1" fill="#000" />
+        <rect x="8" y="10" width="2" height="1" fill="#000" />
+        <rect x="11" y="10" width="2" height="1" fill="#000" />
+        <rect x="4" y="12" width="7" height="1" fill="#000" />
+      </g>
+    </defs>
+  </svg>
+
+  <main class="desktop">
+    <!-- ==================== MAIN APPLICATION SHELL WINDOW ==================== -->
+    <section class="window raised app-shell" aria-label="LAN Typing Race">
+      <div class="title-bar">
+        <svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <use href="#icon-race-logo" />
+        </svg>
+        <span class="title" id="race-window-title" data-i18n="appTitle">LAN Typing Race</span>
+        <div class="title-utilities">
+          <button class="title-util-btn" id="quick-lang-btn" type="button" aria-label="Switch interface language">فارسی</button>
+          <button class="title-util-btn" id="quick-theme-btn" type="button" aria-label="Switch theme">Win98 Dark</button>
+          <button class="title-util-btn" id="quick-sound-btn" type="button" aria-label="Toggle sound effects">SFX: ON</button>
+        </div>
+      </div>
+
+      <!-- Classic Windows 98 Menu Bar (100% wired) -->
+      <nav class="menu-bar" id="menu-bar" role="menubar" aria-label="Application menu">
+        <div class="menu">
+          <button class="menu-title" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="menuRace">Race</button>
+          <ul class="menu-dropdown" role="menu" hidden>
+            <li role="none"><button role="menuitem" type="button" data-action="solo" data-i18n="mSolo">Solo Practice</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="timeTrial" data-i18n="mTimeTrial">Time Trial (15/30/60/120s)</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="daily" data-i18n="mDaily">Daily Challenge</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="quickMatch" data-i18n="mQuickMatch">Quick Public Match</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="custom" data-i18n="mCustom">Custom Passage</button></li>
+            <li role="separator" class="menu-sep"></li>
+            <li role="none"><button role="menuitem" type="button" data-action="rematch" data-i18n="mRematch">Rematch</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="history" data-i18n="mHistory">Race History</button></li>
+          </ul>
+        </div>
+
+        <div class="menu">
+          <button class="menu-title" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="menuRoom">Room</button>
+          <ul class="menu-dropdown" role="menu" hidden>
+            <li role="none"><button role="menuitem" type="button" data-action="createRoom" data-i18n="mCreateRoom">Create Room</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="joinRoom" data-i18n="mJoinRoom">Join Room by Code</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="browseRooms" data-i18n="mBrowseRooms">Browse Public Rooms</button></li>
+            <li role="separator" class="menu-sep"></li>
+            <li role="none"><button role="menuitem" type="button" data-action="copyInvite" data-i18n="mCopyInvite">Copy Invite Link</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="roomInfo" data-i18n="mRoomInfo">Room Information &amp; LAN IP</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="leaveRoom" data-i18n="mLeaveRoom">Leave Room</button></li>
+          </ul>
+        </div>
+
+        <div class="menu">
+          <button class="menu-title" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="menuCompete">Compete</button>
+          <ul class="menu-dropdown" role="menu" hidden>
+            <li role="none"><button role="menuitem" type="button" data-action="leaderboards" data-i18n="mLeaderboards">Leaderboards</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="profile" data-i18n="mProfile">Player Profile &amp; Achievements</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="h2h" data-i18n="mH2H">Head-to-Head Challenge</button></li>
+          </ul>
+        </div>
+
+        <div class="menu">
+          <button class="menu-title" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="menuOptions">Options</button>
+          <ul class="menu-dropdown" role="menu" hidden>
+            <li role="none"><button role="menuitem" type="button" data-action="playerName" data-i18n="mPlayerName">Change Player Name</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="toggleUiLang" data-i18n="mUiLang">Interface Language: فارسی</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="toggleTheme" data-i18n="mThemeToggle">Toggle Dark Retro Theme</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="toggleSound" data-i18n="mSoundToggle">Sound Effects</button></li>
+          </ul>
+        </div>
+
+        <div class="menu">
+          <button class="menu-title" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="menuHelp">Help</button>
+          <ul class="menu-dropdown" role="menu" hidden>
+            <li role="none"><button role="menuitem" type="button" data-action="howToPlay" data-i18n="mHowToPlay">How to Play</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="persianGuide" data-i18n="mPersianGuide">Persian Typing &amp; Half-Space Guide</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="lanGuide" data-i18n="mLanGuide">LAN Multiplayer Setup</button></li>
+            <li role="separator" class="menu-sep"></li>
+            <li role="none"><button role="menuitem" type="button" data-action="licenses" data-i18n="mLicenses">Dataset Licenses &amp; Attribution</button></li>
+            <li role="none"><button role="menuitem" type="button" data-action="about" data-i18n="mAbout">About</button></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- ==================== LOBBY / GAME MODE CENTER ==================== -->
+      <div class="window-body" id="lobby-window">
+        <div class="lobby-toolbar">
+          <div class="player-identity">
+            <label for="player-name-input" data-i18n="playerNameLabel">Racer Name</label>
+            <input id="player-name-input" class="win98-input" type="text" maxlength="24" value="Racer">
+            <span class="player-summary" id="player-summary-line">Racer · Lvl 1 · 1200 Elo</span>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn" id="open-rooms-btn" type="button">
+              <span data-i18n="btnBrowseRooms">Public Rooms</span> (<span id="public-rooms-count">0</span>)
+            </button>
+            <button class="btn" id="open-leaderboards-btn" type="button" data-i18n="btnLeaderboards">Leaderboards</button>
+            <button class="btn" id="open-profile-btn" type="button" data-i18n="btnProfile">Profile</button>
+            <button class="btn" id="open-lan-btn" type="button" data-i18n="btnLanInfo">LAN Info</button>
+          </div>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- Left column: Mode selector & room configuration -->
+          <fieldset class="group">
+            <legend data-i18n="lobbyTitle">Race Center — Lobby &amp; Modes</legend>
+
+            <div class="mode-tabs" role="group" aria-label="Game Modes">
+              <button class="mode-tab active" type="button" data-mode-btn="multiplayer" aria-pressed="true" data-i18n="modeMultiplayer">Multiplayer Room</button>
+              <button class="mode-tab" type="button" data-mode-btn="quick_match" aria-pressed="false" data-i18n="modeQuickMatch">Public Matchmaking</button>
+              <button class="mode-tab" type="button" data-mode-btn="solo" aria-pressed="false" data-i18n="modeSolo">Solo Practice</button>
+              <button class="mode-tab" type="button" data-mode-btn="time_trial" aria-pressed="false" data-i18n="modeTimeTrial">Time Trial</button>
+              <button class="mode-tab" type="button" data-mode-btn="daily" aria-pressed="false" data-i18n="modeDaily">Daily Challenge</button>
+              <button class="mode-tab" type="button" data-mode-btn="custom" aria-pressed="false" data-i18n="modeCustom">Custom Passage</button>
+              <button class="mode-tab" type="button" data-mode-btn="h2h" aria-pressed="false" data-i18n="modeH2H">Head-to-Head (1v1)</button>
+            </div>
+
+            <div class="config-form">
+              <div class="form-row" id="opt-room-name-row">
+                <label for="opt-room-name" data-i18n="roomNameLabel">Room Name (optional)</label>
+                <input id="opt-room-name" class="win98-input" type="text" maxlength="40" placeholder="Friday LAN Cup">
+              </div>
+
+              <div class="form-row-grid">
+                <div class="form-row">
+                  <label for="opt-language" data-i18n="raceLanguage">Race Text Language</label>
+                  <select id="opt-language" class="win98-select">
+                    <option value="en" data-i18n="langEn">English (LTR)</option>
+                    <option value="fa" data-i18n="langFa">فارسی / Persian (RTL)</option>
+                  </select>
+                </div>
+
+                <div class="form-row" id="opt-visibility-row">
+                  <label for="opt-visibility" data-i18n="roomVisibility">Visibility</label>
+                  <select id="opt-visibility" class="win98-select">
+                    <option value="public" data-i18n="visPublic">Public (Listed)</option>
+                    <option value="private" data-i18n="visPrivate">Private (Invite Only)</option>
+                  </select>
+                </div>
+
+                <div class="form-row" id="opt-max-players-row">
+                  <label for="opt-max-players" data-i18n="maxPlayersLabel">Max Players</label>
+                  <select id="opt-max-players" class="win98-select">
+                    <option value="4">4</option>
+                    <option value="8" selected>8</option>
+                    <option value="12">12</option>
+                    <option value="16">16</option>
+                    <option value="32">32</option>
+                  </select>
+                </div>
+
+                <div class="form-row" id="opt-duration-row" hidden>
+                  <label for="opt-duration" data-i18n="durationLabel">Duration</label>
+                  <select id="opt-duration" class="win98-select">
+                    <option value="15" data-i18n="dur_15">15 seconds</option>
+                    <option value="30" data-i18n="dur_30">30 seconds</option>
+                    <option value="60" selected data-i18n="dur_60">60 seconds</option>
+                    <option value="120" data-i18n="dur_120">120 seconds</option>
+                  </select>
+                </div>
+
+                <div class="form-row" id="opt-topic-row">
+                  <label for="opt-topic" data-i18n="topicLabel">Topic</label>
+                  <select id="opt-topic" class="win98-select">
+                    <option value="any" data-i18n="topic_any">Any Topic</option>
+                    <option value="science" data-i18n="topic_science">Science</option>
+                    <option value="technology" data-i18n="topic_technology">Technology</option>
+                    <option value="programming" data-i18n="topic_programming">Programming</option>
+                    <option value="philosophy" data-i18n="topic_philosophy">Philosophy</option>
+                    <option value="literature" data-i18n="topic_literature">Literature</option>
+                    <option value="history" data-i18n="topic_history">History</option>
+                    <option value="psychology" data-i18n="topic_psychology">Psychology</option>
+                    <option value="general" data-i18n="topic_general">General Knowledge</option>
+                    <option value="conversation" data-i18n="topic_conversation">Everyday Conversation</option>
+                  </select>
+                </div>
+
+                <div class="form-row" id="opt-difficulty-row">
+                  <label for="opt-difficulty" data-i18n="difficultyLabel">Difficulty</label>
+                  <select id="opt-difficulty" class="win98-select">
+                    <option value="any" data-i18n="diff_any">Any Difficulty</option>
+                    <option value="easy" data-i18n="diff_easy">Easy</option>
+                    <option value="medium" data-i18n="diff_medium">Medium</option>
+                    <option value="hard" data-i18n="diff_hard">Hard</option>
+                  </select>
+                </div>
+
+                <div class="form-row" id="opt-length-row">
+                  <label for="opt-length" data-i18n="lengthLabel">Passage Length</label>
+                  <select id="opt-length" class="win98-select">
+                    <option value="any" data-i18n="len_any">Any Length</option>
+                    <option value="short" data-i18n="len_short">Short</option>
+                    <option value="medium" data-i18n="len_medium">Medium</option>
+                    <option value="long" data-i18n="len_long">Long</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row" id="opt-custom-text-row" hidden>
+                <label for="opt-custom-text" data-i18n="customTextLabel">Custom Passage Text (min 15 chars)</label>
+                <textarea id="opt-custom-text" class="win98-textarea" rows="3" maxlength="1200" data-i18n-placeholder="customTextPlaceholder" placeholder="Paste or type any English or Persian text here..."></textarea>
+              </div>
+
+              <div class="checkbox-row">
+                <label class="win98-check" id="opt-spectators-row">
+                  <input type="checkbox" id="opt-spectators" checked>
+                  <span data-i18n="allowSpectatorsLabel">Allow Spectators</span>
+                </label>
+                <label class="win98-check">
+                  <input type="checkbox" id="opt-case-sensitive" checked>
+                  <span data-i18n="caseSensitiveLabel">Case Sensitive (EN)</span>
+                </label>
+                <label class="win98-check">
+                  <input type="checkbox" id="opt-normalize-numerals" checked>
+                  <span data-i18n="normalizeNumeralsLabel">Accept Persian &amp; ASCII Digits</span>
+                </label>
+              </div>
+
+              <div class="launch-footer">
+                <button class="btn default primary-cta" id="primary-launch-btn" type="button" data-start="true" data-i18n="btnCreateAndEnter">Create Room</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Right column: Join by invite code -->
+          <fieldset class="group join-panel">
+            <legend data-i18n="joinByCodeTitle">Join Friend's Room</legend>
+            <div class="join-box">
+              <label for="room-code-input" data-i18n="roomCodePlaceholder">6-char code</label>
+              <input id="room-code-input" class="win98-input code-input" type="text" maxlength="8" data-i18n-placeholder="roomCodePlaceholder" placeholder="6-char code">
+              <div class="join-buttons">
+                <button class="btn default" id="join-room-btn" type="button" data-i18n="btnJoinCode">Join</button>
+                <button class="btn" id="spectate-room-btn" type="button" data-i18n="btnSpectate">Watch</button>
+              </div>
+              <div id="room-message" role="status" aria-live="polite"></div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+      <!-- ==================== ACTIVE RACE VIEW ==================== -->
+      <div class="window-body" id="race-window" hidden>
+        <div class="room-meta-strip" id="room-meta-strip"></div>
+
+        <div class="race-info">
+          <div class="readout sunken time">
+            <div class="label" id="time-label" data-i18n="timeStartsIn">Race starts in</div>
+            <div class="value" id="time-value">00:03</div>
+          </div>
+
+          <div class="readout sunken">
+            <div class="label" data-i18n="labelSpeed">Speed</div>
+            <div class="value" id="wpm-value">0 WPM</div>
+          </div>
+
+          <div class="readout sunken">
+            <div class="label" data-i18n="labelRawSpeed">Raw / CPM</div>
+            <div class="value" id="raw-cpm-value">0 / 0</div>
+          </div>
+
+          <div class="readout sunken">
+            <div class="label" data-i18n="labelAccuracy">Accuracy</div>
+            <div class="value" id="accuracy-value">--</div>
+          </div>
+        </div>
+
+        <fieldset class="group">
+          <legend data-i18n="labelRacers">Race Track</legend>
+          <div class="players" id="players"></div>
+          <div class="spectators-bar" id="spectators-bar" hidden></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="labelTypeBelow">Type the text below</legend>
+          <div class="typing-field sunken" id="typing-field">
+            <textarea
+              id="typing-input"
+              class="typing-hidden-input"
+              aria-label="Typing input field"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              rows="1"
+            ></textarea>
+            <div class="typing-viewport" id="typing-viewport" aria-label="Typing passage display" aria-describedby="typing-hint">
+              <div class="typing-text" id="typing-text"></div>
+            </div>
+          </div>
+          <div class="typing-hint" id="typing-hint">Press Ready, then Start Race.</div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="btn" id="copy-invite-btn" type="button" data-i18n="btnCopyInvite">Copy Invite</button>
+          <button class="btn" id="view-results-btn" type="button" hidden data-i18n="resultsTitle">Race Results</button>
+          <button class="btn" id="ready-btn" type="button" data-i18n="btnReady">Ready</button>
+          <button class="btn default" id="start-btn" type="button" data-i18n="btnStartRace">Start Race</button>
+          <button class="btn default" id="rematch-btn" type="button" hidden data-i18n="btnRematch">Rematch</button>
+          <button class="btn" id="leave-room-btn" type="button" data-i18n="btnLeaveRoom">Leave Room</button>
+        </div>
+      </div>
+
+      <!-- Classic Windows 98 Status Bar -->
+      <div class="status-bar">
+        <div class="cell grow" id="status-message">Bilingual Multiplayer Typing Competition</div>
+        <div class="cell" id="connection-status">Connecting...</div>
+        <div class="cell" id="player-count">0 / 8 players</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PUBLIC ROOMS MODAL ==================== -->
+  <section class="window raised modal-window" id="rooms-modal" role="dialog" aria-labelledby="rooms-modal-title" hidden>
+    <div class="title-bar">
+      <span class="title" id="rooms-modal-title" data-i18n="roomsBrowserTitle">Public Rooms</span>
+      <button class="window-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="rooms-list"></div>
+  </section>
+
+  <!-- ==================== RACE RESULTS MODAL ==================== -->
+  <section class="window raised modal-window modal-wide" id="results-modal" role="dialog" aria-labelledby="results-modal-title" hidden>
+    <div class="title-bar">
+      <span class="title" id="results-modal-title" data-i18n="resultsTitle">Race Results</span>
+      <button class="window-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="results-achievements" class="achievements-banner sunken" hidden></div>
+      <div class="table-scroll" id="results-table-wrap"></div>
+      <div class="attribution-line" id="results-attribution"></div>
+      <div class="actions modal-actions">
+        <button class="btn default" id="results-rematch-btn" type="button" data-i18n="btnRematch">Rematch</button>
+        <button class="btn" type="button" data-close-modal data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LEADERBOARDS MODAL ==================== -->
+  <section class="window raised modal-window modal-wide" id="leaderboard-modal" role="dialog" aria-labelledby="lb-modal-title" hidden>
+    <div class="title-bar">
+      <span class="title" id="lb-modal-title" data-i18n="leaderboardsTitle">Leaderboards</span>
+      <button class="window-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="filter-bar">
+        <select id="lb-scope" class="win98-select" aria-label="Leaderboard timeframe">
+          <option value="global" data-i18n="scopeGlobal">All-Time</option>
+          <option value="daily" data-i18n="scopeDaily">Daily</option>
+          <option value="weekly" data-i18n="scopeWeekly">Weekly</option>
+        </select>
+        <select id="lb-lang" class="win98-select" aria-label="Leaderboard language">
+          <option value="all" data-i18n="filterAllLangs">All Languages</option>
+          <option value="en">English</option>
+          <option value="fa">فارسی</option>
+        </select>
+        <select id="lb-mode" class="win98-select" aria-label="Leaderboard mode">
+          <option value="all">All Modes</option>
+          <option value="multiplayer">Multiplayer</option>
+          <option value="solo">Solo</option>
+          <option value="time_trial">Time Trial</option>
+          <option value="daily">Daily Challenge</option>
+        </select>
+      </div>
+      <div class="table-scroll" id="leaderboard-body"></div>
+      <div class="actions modal-actions">
+        <button class="btn" type="button" data-close-modal data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PROFILE & ACHIEVEMENTS MODAL ==================== -->
+  <section class="window raised modal-window modal-wide" id="profile-modal" role="dialog" aria-labelledby="profile-modal-title" hidden>
+    <div class="title-bar">
+      <span class="title" id="profile-modal-title" data-i18n="profileTitle">Racer Profile &amp; Statistics</span>
+      <button class="window-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="profile-body" class="profile-stack"></div>
+      <div class="actions modal-actions">
+        <button class="btn" type="button" data-close-modal data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAN CONNECTION MODAL ==================== -->
+  <section class="window raised modal-window" id="lan-modal" role="dialog" aria-labelledby="lan-modal-title" hidden>
+    <div class="title-bar">
+      <span class="title" id="lan-modal-title" data-i18n="lanModalTitle">LAN &amp; Network Connection Info</span>
+      <button class="window-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p data-i18n="lanModalDesc">Share one of these local network addresses with friends connected to the same Wi-Fi or Ethernet router:</p>
+      <div id="lan-urls-list" class="sunken lan-box"></div>
+      <p class="muted-note" data-i18n="lanNoteInternet">For players outside your local network, deploy this Node.js server to a public host with WebSocket support.</p>
+      <div class="actions modal-actions">
+        <button class="btn" type="button" data-close-modal data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HELP / LICENSES MODAL ==================== -->
+  <section class="window raised modal-window" id="help-modal" role="dialog" aria-labelledby="help-modal-title" hidden>
+    <div class="title-bar">
+      <span class="title" id="help-modal-title" data-i18n="menuHelp">Help</span>
+      <button class="window-close" type="button" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="help-modal-body" class="help-stack"></div>
+      <div class="actions modal-actions">
+        <button class="btn" type="button" data-close-modal data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clean, non-duplicated script loading order (relative paths work from /, /prototype/index.html, and file://) -->
+  <script src="../socket.io/socket.io.js"></script>
+  <script src="../static/racer/js/engine/unicode-utils.js"></script>
+  <script src="../static/racer/js/engine/typing-engine.js"></script>
+  <script src="../static/racer/js/engine/race-state.js"></script>
+  <script src="../static/racer/js/i18n.js"></script>
+  <script src="../static/racer/js/sound.js"></script>
+  <script src="../static/racer/js/ui/typing-renderer.js"></script>
+  <script src="../static/racer/js/network/socket.js"></script>
+  <script src="../static/racer/js/rooms/room-window.js"></script>
+  <script src="../static/racer/js/rooms/room-manager.js"></script>
+  <script src="../static/racer/js/menu.js"></script>
+  <script src="../static/racer/js/main.js"></script>
+</body>
+
+</html>

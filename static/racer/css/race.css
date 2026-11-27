@@ -1,0 +1,323 @@
+/*
+ * Race window layout, interactive car tracks, and bilingual RTL/LTR typing viewport.
+ * NOTE: .char spans MUST remain pure inline without position:relative/border/padding
+ * so Arabic/Persian cursive joining and ligatures render flawlessly.
+ */
+.desktop {
+  min-height: 100vh;
+  padding: 18px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 980px;
+}
+
+.window-body {
+  padding: 8px 6px 6px;
+  display: grid;
+  gap: 10px;
+}
+
+.room-meta-strip {
+  font-size: 12px;
+  color: var(--w-text-muted);
+  padding: 0 2px;
+}
+
+/* 4-column tabular race HUD readouts */
+.race-info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.readout {
+  padding: 6px 10px;
+  background: var(--w-field);
+}
+
+.readout .label {
+  color: var(--w-text-muted);
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+.readout .value {
+  font-family: var(--w-mono);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--w-field-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.readout .value.small-val {
+  font-size: 13px;
+}
+
+/* Racer Track Lanes */
+.players {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+
+.player-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-name-col {
+  min-width: 0;
+}
+
+.player-row .name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-row.you .name {
+  font-weight: 700;
+}
+
+.player-row.disconnected {
+  opacity: 0.6;
+}
+
+.player-row .wpm {
+  text-align: end;
+  font-family: var(--w-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Interactive Retro Race Lane */
+.race-lane {
+  position: relative;
+  height: 24px;
+  background: var(--w-field);
+  overflow: hidden;
+  direction: ltr; /* Race cars always drive left-to-right toward the checkered finish line */
+}
+
+.lane-fill {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--w-accent) 0 8px,
+    transparent 8px 10px
+  );
+  opacity: 0.28;
+  transition: width 120ms linear;
+}
+
+.lane-finish-line {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 2px;
+  width: 8px;
+  background-image:
+    linear-gradient(45deg, #222 25%, transparent 25%),
+    linear-gradient(-45deg, #222 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #222 75%),
+    linear-gradient(-45deg, transparent 75%, #222 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+  opacity: 0.55;
+}
+
+.lane-car {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 12px;
+  transition: left 120ms linear;
+  z-index: 2;
+}
+
+.car-icon {
+  display: block;
+  width: 24px;
+  height: 12px;
+  image-rendering: pixelated;
+}
+
+.spectators-bar {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--w-text-muted);
+}
+
+/* Bilingual Typing Field */
+.typing-field {
+  --line-height: 2.35rem;
+  position: relative;
+  background: var(--w-field);
+  padding: 12px 16px;
+}
+
+.typing-hidden-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  inset-inline-start: 0;
+  top: 0;
+}
+
+.typing-viewport {
+  height: calc(var(--line-height) * 3.1);
+  overflow: hidden;
+  position: relative;
+  cursor: text;
+}
+
+.typing-text {
+  font-family: var(--w-mono);
+  font-size: 1.32rem;
+  line-height: var(--line-height);
+  color: var(--w-untyped);
+  user-select: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  unicode-bidi: isolate;
+}
+
+.typing-text.lang-fa {
+  font-family: var(--w-font-fa);
+  font-size: 1.38rem;
+  line-height: 2.55rem;
+  letter-spacing: 0;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+/* Keep words and characters pure inline for intact Persian cursive joining */
+.word {
+  display: inline;
+  white-space: pre-wrap;
+}
+
+.char {
+  display: inline;
+}
+
+.char.untyped {
+  color: var(--w-untyped);
+}
+
+.char.correct {
+  color: var(--w-correct-fg);
+  background: var(--w-correct-bg);
+}
+
+.char.wrong {
+  color: var(--w-wrong-fg);
+  background: var(--w-wrong-bg);
+  text-decoration: underline;
+}
+
+/* Floating coordinate caret (accurate for both RTL & LTR) */
+.typing-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 24px;
+  background: var(--w-caret);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 60ms ease-out;
+  z-index: 4;
+}
+
+.typing-caret.visible {
+  opacity: 1;
+}
+
+.typing-caret.caret-zwnj {
+  width: 3px;
+  background: var(--w-zwnj-caret);
+}
+
+.zwnj-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--w-zwnj-caret);
+  color: #111;
+  pointer-events: none;
+  z-index: 5;
+  white-space: nowrap;
+}
+
+.typing-hint {
+  color: var(--w-text-muted);
+  padding-top: 6px;
+  font-size: 12px;
+}
+
+.typing-hint.zwnj-active {
+  color: var(--w-zwnj-caret);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 680px) {
+  .desktop {
+    padding: 6px;
+  }
+
+  .race-info {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .player-row {
+    grid-template-columns: 110px 1fr 64px;
+    gap: 6px;
+  }
+
+  .typing-field {
+    --line-height: 2rem;
+    padding: 8px 10px;
+  }
+
+  .typing-text {
+    font-size: 1.08rem;
+  }
+
+  .typing-text.lang-fa {
+    font-size: 1.15rem;
+    line-height: 2.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-caret,
+  .lane-car,
+  .lane-fill {
+    transition: none;
+  }
+}

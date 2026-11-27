@@ -1,0 +1,193 @@
+/* Win98 Floating Modal Windows, Room Browser, Leaderboards, Profile, Results & LAN Info */
+.modal-window {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 84px);
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+}
+
+.modal-window.modal-wide {
+  width: min(820px, calc(100vw - 24px));
+}
+
+.modal-window .title-bar {
+  cursor: move;
+  user-select: none;
+}
+
+.modal-body {
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.modal-actions {
+  padding-top: 4px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  max-height: 360px;
+  border: 1px solid var(--w-shadow);
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.empty-state {
+  padding: 16px;
+  text-align: center;
+  color: var(--w-text-muted);
+  background: var(--w-field);
+}
+
+/* Public rooms list entries */
+.room-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  background: var(--w-field);
+  border-bottom: 1px solid var(--w-shadow);
+}
+
+.room-entry-title {
+  color: var(--w-field-text);
+  font-size: 13px;
+}
+
+.room-entry-meta {
+  font-size: 11px;
+  color: var(--w-text-muted);
+  margin-top: 2px;
+}
+
+.room-entry-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Achievements & Profile */
+.achievements-banner {
+  padding: 8px 10px;
+  background: var(--w-correct-bg);
+  color: var(--w-correct-fg);
+  font-size: 12px;
+}
+
+.attribution-line {
+  font-size: 11px;
+  color: var(--w-text-muted);
+  word-break: break-word;
+}
+
+.attribution-line a {
+  color: var(--w-accent);
+}
+
+.profile-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ach-item {
+  padding: 8px;
+  background: var(--w-field);
+  border: 1px solid var(--w-shadow);
+}
+
+.ach-item.unlocked {
+  background: var(--w-correct-bg);
+  color: var(--w-correct-fg);
+}
+
+.ach-item.locked {
+  opacity: 0.7;
+}
+
+.ach-desc {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+/* LAN & Help modals */
+.lan-box {
+  padding: 10px;
+  background: var(--w-field);
+  display: grid;
+  gap: 6px;
+}
+
+.lan-url-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lan-url-row code {
+  font-family: var(--w-mono);
+  font-weight: 700;
+  color: var(--w-field-text);
+  font-size: 13px;
+}
+
+.lan-iface,
+.muted-note {
+  font-size: 12px;
+  color: var(--w-text-muted);
+  margin: 0;
+}
+
+.help-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.help-block {
+  padding: 8px 10px;
+  background: var(--w-field);
+  border: 1px solid var(--w-shadow);
+}
+
+.help-block p {
+  margin: 4px 0 0;
+  color: var(--w-field-text);
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .modal-window {
+    top: 16px;
+    max-height: calc(100vh - 32px);
+  }
+
+  .filter-bar,
+  .profile-stats-grid,
+  .achievements-grid {
+    grid-template-columns: 1fr;
+  }
+}

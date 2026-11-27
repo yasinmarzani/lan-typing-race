@@ -1,0 +1,23 @@
+{
+  "name": "lan-typing-race",
+  "version": "1.0.0",
+  "description": "LAN multiplayer typing race game",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "build": "node scripts/verify-js.js",
+    "lint": "node scripts/verify-js.js",
+    "test": "node tests/run-tests.js && node --test tests/*.test.js",
+    "db:migrate": "node server/db/migrations.js migrate",
+    "db:seed": "node server/db/migrations.js seed",
+    "db:import": "node server/content/importer.js --source=wikipedia --lang=both"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}
